@@ -1,0 +1,129 @@
+Table Terminal{
+  id_terminal int [primary key, not null,increment]
+  nombre_terminal varchar [not null]
+  ubicacion_terminal varchar [not null]
+}
+
+Table Ruta{
+  id_ruta int [primary key, not null, increment]
+  nombre_ruta varchar [not null]
+}
+
+Table ParadaIntermedia{
+  id_paradaIntermedia int [primary key, not null, increment]
+  orden_ruta int [not null, check:`orden_ruta>0`]
+  distancia int [not null, check:`distancia>=0`]
+  duracion int [not null, check:`duracion>=0`]
+  id_terminal int [not null]
+  id_ruta int [not null]
+}
+
+Table Corrida{
+  id_corrida int [primary key, not null, increment]
+  nombre_corrida varchar [not null]
+  fecha_salida datetime [not null]
+  fecha_llegada datetime [not null, check:`fecha_llegada>fecha_salida`]
+  tipoServicio varchar [not null, check:`tipoServicio in ("Economico","Primera Clase", "Ejecutivo")`]
+  estado_corrida varchar [not null,check:`estado_corrida in ("Programada", "Cancelada")`]
+  id_ruta int [not null]
+}
+
+Table Autobus{
+  id_autobus int [primary key, not null, increment]
+  numero_asientos int [not null, check:`numero_asientos>0`]
+  licencia_requerida varchar [not null]
+  estado_autobus varchar [not null, check:`estado_autobus in ("En mantenimiento", "Funcional")`]
+}
+
+Table Conductor{
+  id_conductor int [primary key, not null, increment]
+  nombre varchar [not null]
+  licencia varchar [not null]
+  caducidad_licencia datetime [not null]
+}
+
+Table Anden{
+  id_anden int [primary key, not null, increment]
+  numero_anden int [not null, check: `numero_anden>0`]
+  tipo_operacion varchar [not null, check:`tipo_operacion in ("Abordaje", "Descenso", "Paso")`]
+  cupo int [not null, check: `cupo>0`]
+  id_terminal int [not null]
+}
+
+Table Boleto{
+  id_boleto int [primary key, not null, increment]
+  nombre_pasajero varchar [not null]
+  asiento int [not null,check:`asiento>0`]
+  orden_origen int [not null, check:`orden_origen>0`]
+  orden_destino int [not null, check:`orden_destino>orden_origen`]
+  descuento varchar [not null,check:`descuento in ("Ninguno","Estudiante","INAPAM", "Menor", "Viaje Redondo")`]
+  costo_boleto decimal [not null, check:`costo_boleto>0`]
+  estado varchar [not null,check:`estado in ("Emitido","Cancelado")`]
+  fecha_cancelacion datetime
+  id_corrida int [not null]
+}
+
+Table Equipaje{
+  id_equipaje int [primary key, not null, increment]
+  codigo_talon varchar [not null, unique]
+  peso decimal [not null, check:`peso>0`]
+  descripcion varchar [not null]
+  estado varchar [not null, check:`estado in ("Documentado", "En transito", "Descargado", "Entregado", "Devolucion pendiente")`]
+  fecha datetime [not null]
+  validado_por_talon boolean [not null, default: false]
+  fecha_entrega datetime
+  id_boleto int [not null]
+  id_corrida int [not null]
+}
+
+Table AsignacionAutobus{
+  id_asignacionAutobus int [primary key, not null, increment]
+  id_corrida int [not null]
+  id_autobus int [not null]
+  estado_asignacion varchar [not null, check:`estado_asignacion in ("Asignada", "Liberada")`]
+}
+
+Table AsignacionConductor{
+  id_asignacionConductor int [primary key, not null, increment]
+  id_corrida int [not null]
+  id_conductor int [not null]
+  rol varchar [not null, check:`rol in ("Titular", "Relevo")`]
+  estado_asignacion varchar [not null, check:`estado_asignacion in ("Asignada", "Liberada")`]
+  fecha_liberacion datetime
+}
+
+Table AsignacionAnden{
+  id_asignacionAnden int [primary key, not null, increment]
+  id_corrida int [not null]
+  id_anden int [not null]
+  hora_inicio_programada datetime [not null]
+  hora_fin_programada datetime [not null]
+  hora_inicio_real datetime
+  hora_fin_real datetime
+  estado_ocupacion varchar [not null, check:`estado_ocupacion in ("Programada", "Ocupada", "Cancelada")`]
+}
+
+Table HistorialEquipaje{
+  id_historialEquipaje int [primary key, not null, increment]
+  id_equipaje int [not null]
+  estado_anterior varchar [not null]
+  estado_nuevo varchar [not null]
+  fecha_cambio datetime [not null]
+  observacion varchar
+}
+
+
+Ref: ParadaIntermedia.id_terminal > Terminal.id_terminal
+Ref: ParadaIntermedia.id_ruta > Ruta.id_ruta
+Ref: Corrida.id_ruta > Ruta.id_ruta
+Ref: Anden.id_terminal > Terminal.id_terminal
+Ref: Boleto.id_corrida > Corrida.id_corrida
+Ref: Equipaje.id_boleto > Boleto.id_boleto
+Ref: Equipaje.id_corrida > Corrida.id_corrida
+Ref: AsignacionAutobus.id_corrida > Corrida.id_corrida
+Ref: AsignacionAutobus.id_autobus > Autobus.id_autobus
+Ref: AsignacionConductor.id_corrida > Corrida.id_corrida
+Ref: AsignacionConductor.id_conductor > Conductor.id_conductor
+Ref: AsignacionAnden.id_corrida > Corrida.id_corrida
+Ref: AsignacionAnden.id_anden > Anden.id_anden
+Ref: HistorialEquipaje.id_equipaje > Equipaje.id_equipaje
